@@ -1,0 +1,46 @@
+# Prometheus alerting rules for FrameDoctor. Load with `rule_files:` in prometheus.yml.
+groups:
+  - name: framedoctor
+    rules:
+      - alert: CameraStreamDown
+        expr: framedoctor_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Camera {{ $labels.stream }} is down"
+          description: "No frames from {{ $labels.stream }} for over a minute (could not open, or the stream went silent)."
+
+      - alert: CameraPictureFrozen
+        expr: framedoctor_condition_active{condition="frozen"} == 1
+        for: 30s
+        labels: {severity: warning}
+        annotations:
+          summary: "Camera {{ $labels.stream }} picture is frozen"
+
+      - alert: CameraPictureBlack
+        expr: framedoctor_condition_active{condition="black"} == 1
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Camera {{ $labels.stream }} is showing black"
+          description: "Covered lens, lost power to the sensor or IR cut failure. A dark room at night may need a lower threshold."
+
+      - alert: CameraPictureBlurry
+        expr: framedoctor_condition_active{condition="blurry"} == 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Camera {{ $labels.stream }} is out of focus or obscured"
+
+      - alert: CameraFlapping
+        expr: increase(framedoctor_reconnects_total[10m]) >= 3
+        labels: {severity: warning}
+        annotations:
+          summary: "Camera {{ $labels.stream }} reconnected {{ $value }} times in 10 minutes"
+
+      - alert: CameraLowFps
+        expr: framedoctor_up == 1 and framedoctor_fps < 5
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Camera {{ $labels.stream }} is delivering only {{ $value }} fps"

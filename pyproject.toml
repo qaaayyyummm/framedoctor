@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "framedoctor"
+version = "0.1.0"
+description = "Health diagnostics for RTSP/IP camera streams: freezes, black frames, blur, gaps, reconnects, with Prometheus metrics and a flaky-stream simulator."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Abdul Qayyum" }]
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.8"]
+keywords = ["rtsp", "cctv", "ip-camera", "video", "monitoring", "prometheus", "computer-vision"]
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://github.com/qaaayyyummm/framedoctor"
+Issues = "https://github.com/qaaayyyummm/framedoctor/issues"
+Changelog = "https://github.com/qaaayyyummm/framedoctor/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+framedoctor = "framedoctor.cli:main"
+
+[tool.setuptools.package-data]
+framedoctor = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Smoke test with the fault simulator
+        run: |
+          framedoctor make-fault-video demo/faults.mp4
+          framedoctor check demo/faults.mp4 --offline || test $? -eq 1
+        shell: bash
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and check the distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Docker image builds and runs
+        run: |
+          docker build -t framedoctor .
+          docker run --rm --entrypoint sh framedoctor -c "framedoctor make-fault-video /tmp/f.mp4 && (framedoctor check /tmp/f.mp4 --offline || test \$? -eq 1)"

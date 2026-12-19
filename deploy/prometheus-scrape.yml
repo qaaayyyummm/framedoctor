@@ -1,0 +1,6 @@
+# Minimal scrape job (add to prometheus.yml). Run: framedoctor serve --host 0.0.0.0 lobby=rtsp://... dock=rtsp://...
+scrape_configs:
+  - job_name: framedoctor
+    scrape_interval: 15s
+    static_configs:
+      - targets: ["framedoctor:9108"]
